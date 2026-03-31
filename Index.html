@@ -1,0 +1,271 @@
+import { useState, useEffect } from “react”;
+
+const TASKS = [
+{ id:1,  date:“31/03”, slot:“09h–11h”, phase:“📁 Organisation”, tag:“orga”, name:“Créer la structure de dossiers”, detail:“Dossier racine + sous-dossiers : /CV, /LM, /Docs, /Reco, /Logement, /Envois, /Suivi” },
+{ id:2,  date:“31/03”, slot:“11h–12h”, phase:“📁 Organisation”, tag:“orga”, name:“Créer le tableau maître de suivi”, detail:“Google Sheets ou Notion — colonnes : Université | Deadline | CV | LM | Docs | Envoyé | Réponse” },
+{ id:3,  date:“31/03”, slot:“14h–16h”, phase:“📁 Organisation”, tag:“orga”, name:“Lister toutes les universités cibles”, detail:“Min. 5 universités (ULB, VUB, KU Leuven BXL, Solvay, HE Vinci…) + programme exact + deadline + langue” },
+{ id:4,  date:“01/04”, slot:“09h–11h”, phase:“📁 Organisation”, tag:“orga”, name:“Vérifier les conditions d’admission”, detail:“Sites officiels — noter documents exigés, frais, tests éventuels. Tout dans le tableau maître.” },
+{ id:5,  date:“01/04”, slot:“14h–16h”, phase:“📁 Organisation”, tag:“orga”, name:“Définir le calendrier de dépôt”, detail:“Classer par deadline croissante. Ajouter alertes 2 semaines avant chaque deadline.” },
+{ id:6,  date:“02/04”, slot:“09h–10h30”, phase:“📁 Organisation”, tag:“orga”, name:“Installer un système de suivi quotidien”, detail:“15 min chaque soir : cocher les tâches faites, préparer le lendemain.” },
+
+{ id:7,  date:“02/04”, slot:“14h–17h”, phase:“📄 Documents”, tag:“docs”, name:“Lister tous les documents nécessaires”, detail:“Passeport, diplômes, relevés de notes, acte de naissance, justificatif domicile, photos ID.” },
+{ id:8,  date:“03/04”, slot:“09h–12h”, phase:“📄 Documents”, tag:“docs”, name:“Rassembler les documents disponibles”, detail:“Chercher dans dossiers physiques + numériques. Lister ce qui manque et où l’obtenir.” },
+{ id:9,  date:“04/04”, slot:“09h–12h”, phase:“📄 Documents”, tag:“docs”, name:“Scanner tous les documents”, detail:“300 dpi min, format PDF. Nommer clairement : ex. ‘Diplome_Bac_2024.pdf’. Backup cloud.” },
+{ id:10, date:“04/04”, slot:“14h–16h”, phase:“📄 Documents”, tag:“docs”, name:“Commander les documents manquants”, detail:“Mairie, anciens établissements, ambassade. Prévoir 5–15 jours ouvrés de délai.” },
+{ id:11, date:“07/04”, slot:“09h–12h”, phase:“📄 Documents”, tag:“docs”, name:“Vérifier les exigences de traduction”, detail:“Identifier les docs à traduire (FR→NL ou FR→EN). Trouver un traducteur assermenté.” },
+{ id:12, date:“08/04”, slot:“09h–11h”, phase:“📄 Documents”, tag:“docs”, name:“Envoyer les documents à traduire”, detail:“Contacter le traducteur, envoyer fichiers, confirmer délais et tarif. Accusé de réception.” },
+{ id:13, date:“10/04”, slot:“Journée”, phase:“📄 Documents”, tag:“docs”, name:“Réception & vérification des docs commandés”, detail:“À réception : vérifier, scanner, classer. Mettre à jour le tableau maître.” },
+
+{ id:14, date:“06/04”, slot:“09h–12h”, phase:“🪪 CV”, tag:“cv”, name:“Rédiger ou mettre à jour le CV de base”, detail:“Format Europass ou Canva. 1 page max. Formations, expériences, langues, compétences.” },
+{ id:15, date:“07/04”, slot:“14h–17h”, phase:“🪪 CV”, tag:“cv”, name:“Adapter le CV — Université 1 & 2”, detail:“Ajuster mots-clés, ordre, langue selon chaque programme. Nommer : CV_ULB_FR.pdf etc.” },
+{ id:16, date:“09/04”, slot:“09h–12h”, phase:“🪪 CV”, tag:“cv”, name:“Adapter le CV — Université 3 & 4”, detail:“Même processus. Cohérence avec la lettre de motivation correspondante.” },
+{ id:17, date:“11/04”, slot:“09h–11h”, phase:“🪪 CV”, tag:“cv”, name:“Relire et finaliser tous les CV”, detail:“Orthographe, dates, intitulés. Faire relire si possible. Exporter PDF final.” },
+
+{ id:18, date:“08/04”, slot:“14h–17h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Rédiger la structure générale de la LM”, detail:“Template : intro (accroche + projet) → corps (parcours + motivations) → conclusion. 400–500 mots.” },
+{ id:19, date:“10/04”, slot:“09h–12h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Adapter la lettre — Université 1”, detail:“Personnaliser : programme exact, référence à un cours/labo/prof spécifique. Ton sincère.” },
+{ id:20, date:“13/04”, slot:“09h–12h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Adapter la lettre — Université 2”, detail:“Pas de copier-coller. Chaque lettre doit sembler écrite uniquement pour cette université.” },
+{ id:21, date:“14/04”, slot:“09h–12h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Adapter la lettre — Université 3”, detail:“Adapter le registre selon la culture de l’université (académique vs dynamique).” },
+{ id:22, date:“15/04”, slot:“09h–12h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Adapter la lettre — Université 4 & 5”, detail:“Relire toutes les lettres à la suite pour détecter les répétitions involontaires.” },
+{ id:23, date:“16/04”, slot:“14h–16h”, phase:“✉️ Lettres de motivation”, tag:“lm”, name:“Relecture finale de toutes les LM”, detail:“Orthographe + grammaire. Vérifier que chaque lettre pointe vers le bon programme.” },
+
+{ id:24, date:“15/04”, slot:“14h–17h”, phase:“📄 Documents”, tag:“docs”, name:“Réception des traductions certifiées”, detail:“Vérifier chaque traduction. En cas d’erreur, contacter le traducteur immédiatement.” },
+{ id:25, date:“17/04”, slot:“09h–12h”, phase:“📄 Documents”, tag:“docs”, name:“Vérification finale de tous les documents”, detail:“Tableau maître ligne par ligne : scanné ✓, traduit ✓, bon format ✓, bon nom ✓.” },
+{ id:26, date:“19/04”, slot:“09h–11h”, phase:“📄 Documents”, tag:“docs”, name:“Constituer les dossiers complets par université”, detail:“Un sous-dossier par université. Compresser en ZIP si nécessaire pour l’envoi.” },
+{ id:27, date:“22/04”, slot:“09h–11h”, phase:“📄 Documents”, tag:“docs”, name:“Vérification ultime et backup”, detail:“2 sauvegardes (Drive + disque dur). Email à soi-même. Imprimer les listes de pièces.” },
+
+{ id:28, date:“05/04”, slot:“14h–16h”, phase:“🤝 Recommandations”, tag:“reco”, name:“Identifier les personnes de référence”, detail:“2–3 personnes : professeur, employeur, mentor. Vérifier le profil exigé par chaque université.” },
+{ id:29, date:“06/04”, slot:“14h–16h”, phase:“🤝 Recommandations”, tag:“reco”, name:“Contacter les référents — 1ère demande”, detail:“Email personnalisé : expliquer le projet, les universités, les deadlines. Joindre son CV.” },
+{ id:30, date:“13/04”, slot:“10h–11h”, phase:“🤝 Recommandations”, tag:“reco”, name:“Relance douce si pas de réponse”, detail:“Si pas de réponse depuis 7 jours : rappel courtois. Proposer des éléments supplémentaires.” },
+{ id:31, date:“20/04”, slot:“10h–11h”, phase:“🤝 Recommandations”, tag:“reco”, name:“Réception des lettres de recommandation”, detail:“Vérifier : signées, datées, sur papier à en-tête. Remercier chaque référent.” },
+
+{ id:32, date:“01/04”, slot:“18h–20h”, phase:“🏠 Logement”, tag:“logement”, name:“Recherche initiale de logement”, detail:“kot.be, Immoweb, Facebook groupes étudiants BXL, résidences universitaires. Définir budget + quartier.” },
+{ id:33, date:“05/04”, slot:“18h–20h”, phase:“🏠 Logement”, tag:“logement”, name:“Contacter les résidences universitaires”, detail:“Envoyer demandes aux résidences ULB, VUB, etc. Conditions, délais, tarifs → tableau maître.” },
+{ id:34, date:“10/04”, slot:“18h–20h”, phase:“🏠 Logement”, tag:“logement”, name:“Contacter des logements privés”, detail:“5–10 annonces. Message type de présentation. Demandes de visite ou d’info.” },
+{ id:35, date:“20/04”, slot:“18h–20h”, phase:“🏠 Logement”, tag:“logement”, name:“Suivi des contacts logement”, detail:“Relancer sans réponse. Comparer les offres. Ne pas signer avant confirmation d’admission.” },
+{ id:36, date:“30/04”, slot:“Journée”, phase:“🏠 Logement”, tag:“logement”, name:“Bilan logement & liste d’attente”, detail:“Classer par préférence. Préparer docs pour location rapide (garant, RIB, pièce d’identité).” },
+
+{ id:37, date:“20/04”, slot:“09h–12h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Envoyer candidature — Université 1”, detail:“Dossier complet, formulaire en ligne, bons fichiers, bonne adresse. Capture de confirmation.” },
+{ id:38, date:“22/04”, slot:“09h–12h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Envoyer candidature — Université 2”, detail:“Même processus rigoureux. CV + LM correspondent bien à cette université.” },
+{ id:39, date:“25/04”, slot:“09h–12h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Envoyer candidature — Université 3”, detail:“Si papier : imprimer + recommandé avec AR. Conserver le numéro de suivi.” },
+{ id:40, date:“28/04”, slot:“09h–12h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Envoyer candidature — Université 4”, detail:“Vérifier deadline. Prévoir marge de 48h avant la date limite.” },
+{ id:41, date:“05/05”, slot:“09h–12h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Envoyer candidature — Université 5”, detail:“Dernière candidature. Relecture globale via tableau maître.” },
+{ id:42, date:“07/05”, slot:“09h–11h”, phase:“🚀 Envoi”, tag:“envoi”, name:“Vérification globale de tous les envois”, detail:“Confirmer réception de chaque candidature. Corriger immédiatement si dossier incomplet.” },
+
+{ id:43, date:“15/05”, slot:“10h–11h”, phase:“📬 Suivi”, tag:“suivi”, name:“Premier tour de suivi des candidatures”, detail:“Vérifier statut en ligne de chaque candidature. Noter dans le tableau maître.” },
+{ id:44, date:“01/06”, slot:“10h–11h”, phase:“📬 Suivi”, tag:“suivi”, name:“Relances si nécessaire”, detail:“Si aucune nouvelle après 4–6 semaines : email poli au service des admissions.” },
+{ id:45, date:“15/06”, slot:“Journée”, phase:“📬 Suivi”, tag:“suivi”, name:“Suivi des réponses reçues”, detail:“Consigner chaque réponse avec date. En cas d’admission : noter les étapes suivantes.” },
+{ id:46, date:“01/07”, slot:“09h–11h”, phase:“📬 Suivi”, tag:“suivi”, name:“Bilan des admissions et décision finale”, detail:“Comparer les offres. Confirmer l’inscription dans les délais. Décliner poliment les autres.” },
+{ id:47, date:“15/07”, slot:“09h–11h”, phase:“📬 Suivi”, tag:“suivi”, name:“Confirmer l’inscription et démarches post-admission”, detail:“Payer frais si requis. Confirmer logement. Démarches VISA si hors UE.” },
+{ id:48, date:“01/08”, slot:“Journée”, phase:“📬 Suivi”, tag:“suivi”, name:“Préparation finale avant l’arrivée à Bruxelles”, detail:“Finaliser logement. Docs administratifs. Planifier arrivée, transports, premières démarches.” },
+];
+
+const PHASE_COLORS = {
+“📁 Organisation”: “#f59e0b”,
+“📄 Documents”: “#3b82f6”,
+“🪪 CV”: “#f97316”,
+“✉️ Lettres de motivation”: “#84cc16”,
+“🤝 Recommandations”: “#ef4444”,
+“🏠 Logement”: “#a855f7”,
+“🚀 Envoi”: “#06b6d4”,
+“📬 Suivi”: “#10b981”,
+};
+
+const TAG_LABELS = { orga:“Organisation”, docs:“Documents”, cv:“CV”, lm:“Lettre de motiv.”, reco:“Reco”, logement:“Logement”, envoi:“Envoi”, suivi:“Suivi” };
+const FILTERS = [
+{ key:“all”, label:“Tout” },
+{ key:“orga”, label:“📁 Orga” },
+{ key:“docs”, label:“📄 Docs” },
+{ key:“cv”, label:“🪪 CV” },
+{ key:“lm”, label:“✉️ LM” },
+{ key:“reco”, label:“🤝 Reco” },
+{ key:“logement”, label:“🏠 Logement” },
+{ key:“envoi”, label:“🚀 Envoi” },
+{ key:“suivi”, label:“📬 Suivi” },
+{ key:“done”, label:“✅ Fait” },
+];
+
+export default function EtudeBX() {
+const [done, setDone] = useState(() => {
+try { return new Set(JSON.parse(localStorage.getItem(“etudebx_done”) || “[]”)); }
+catch { return new Set(); }
+});
+const [filter, setFilter] = useState(“all”);
+const [expanded, setExpanded] = useState(null);
+
+useEffect(() => {
+try { localStorage.setItem(“etudebx_done”, JSON.stringify([…done])); }
+catch {}
+}, [done]);
+
+const toggle = (id) => {
+setDone(prev => {
+const next = new Set(prev);
+next.has(id) ? next.delete(id) : next.add(id);
+return next;
+});
+};
+
+const filtered = filter === “all” ? TASKS
+: filter === “done” ? TASKS.filter(t => done.has(t.id))
+: TASKS.filter(t => t.tag === filter);
+
+const phases = […new Set(filtered.map(t => t.phase))];
+const total = TASKS.length;
+const doneCount = done.size;
+const pct = Math.round((doneCount / total) * 100);
+
+const today = new Date();
+const todayStr = `${String(today.getDate()).padStart(2,"0")}/${String(today.getMonth()+1).padStart(2,"0")}`;
+const todayLeft = TASKS.filter(t => t.date === todayStr && !done.has(t.id)).length;
+
+return (
+<div style={{ fontFamily:”‘DM Mono’,monospace”, background:”#0e0e12”, minHeight:“100vh”, color:”#e8e8f0” }}>
+
+```
+  {/* HEADER */}
+  <div style={{ background:"#16161d", borderBottom:"2px solid #c8f135", padding:"16px 16px 12px", position:"sticky", top:0, zIndex:100 }}>
+    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:10 }}>
+      <div>
+        <div style={{ fontFamily:"Syne,sans-serif", fontWeight:800, fontSize:"1.1rem", color:"#c8f135" }}>📍 Étude BX</div>
+        <div style={{ fontSize:"0.6rem", color:"#7a7a9a", letterSpacing:"2px", textTransform:"uppercase" }}>Candidatures Bruxelles · Sept. 2026</div>
+      </div>
+      <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+        <div style={{ fontSize:"0.6rem", color:"#7a7a9a", textTransform:"uppercase", letterSpacing:"1px" }}>Avancement</div>
+        <div style={{ width:100, height:7, background:"#2a2a38", borderRadius:4, overflow:"hidden" }}>
+          <div style={{ width:`${pct}%`, height:"100%", background:"#c8f135", borderRadius:4, transition:"width 0.4s" }} />
+        </div>
+        <div style={{ fontFamily:"Syne,sans-serif", fontWeight:800, fontSize:"1rem", color:"#c8f135" }}>{pct}%</div>
+      </div>
+    </div>
+
+    {/* STATS */}
+    <div style={{ display:"flex", gap:8, marginTop:12 }}>
+      {[
+        { val:total, label:"Total", color:"#e8e8f0" },
+        { val:doneCount, label:"Faites", color:"#c8f135" },
+        { val:total-doneCount, label:"Restantes", color:"#ff6b6b" },
+        { val:todayLeft, label:"Aujourd'hui", color:"#ffb347" },
+      ].map(s => (
+        <div key={s.label} style={{ flex:1, background:"#1e1e28", borderRadius:6, padding:"8px 6px", textAlign:"center", border:"1px solid #2a2a38" }}>
+          <div style={{ fontFamily:"Syne,sans-serif", fontWeight:800, fontSize:"1.1rem", color:s.color }}>{s.val}</div>
+          <div style={{ fontSize:"0.55rem", color:"#7a7a9a", letterSpacing:"1px", textTransform:"uppercase" }}>{s.label}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  {/* FILTERS */}
+  <div style={{ padding:"12px 16px 0", display:"flex", gap:6, flexWrap:"wrap" }}>
+    {FILTERS.map(f => (
+      <button key={f.key} onClick={() => setFilter(f.key)} style={{
+        fontFamily:"DM Mono,monospace", fontSize:"0.62rem", letterSpacing:"1px", textTransform:"uppercase",
+        padding:"5px 10px", borderRadius:4, cursor:"pointer", transition:"all 0.15s",
+        background: filter===f.key ? "#c8f135" : "transparent",
+        color: filter===f.key ? "#0e0e12" : "#7a7a9a",
+        border: filter===f.key ? "1.5px solid #c8f135" : "1.5px solid #2a2a38",
+        fontWeight: filter===f.key ? 700 : 400,
+      }}>{f.label}</button>
+    ))}
+  </div>
+
+  {/* MOTIVATIONAL */}
+  <div style={{ margin:"12px 16px 0", background:"#1e1e28", border:"1px solid #2a2a38", borderRadius:8, padding:"10px 14px", fontSize:"0.72rem", color:"#7a7a9a", fontStyle:"italic" }}>
+    🎯 Chaque case cochée = un pas vers <span style={{ color:"#c8f135", fontStyle:"normal", fontWeight:600 }}>Bruxelles</span>. Lance-toi.
+  </div>
+
+  {/* TASK LIST */}
+  <div style={{ padding:"12px 16px 60px" }}>
+    {phases.map(phase => {
+      const pTasks = filtered.filter(t => t.phase === phase);
+      const pDone = pTasks.filter(t => done.has(t.id)).length;
+      const color = PHASE_COLORS[phase] || "#c8f135";
+      return (
+        <div key={phase} style={{ marginBottom:24 }}>
+          {/* Phase header */}
+          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+            <div style={{ width:8, height:8, borderRadius:"50%", background:color, flexShrink:0 }} />
+            <div style={{ fontFamily:"Syne,sans-serif", fontWeight:700, fontSize:"0.72rem", letterSpacing:"2px", textTransform:"uppercase", color }} >{phase}</div>
+            <div style={{ flex:1, height:1, background:"#2a2a38" }} />
+            <div style={{ fontSize:"0.62rem", color:"#7a7a9a" }}>{pDone}/{pTasks.length}</div>
+          </div>
+
+          {/* Tasks */}
+          <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+            {pTasks.map(t => {
+              const isDone = done.has(t.id);
+              const isToday = t.date === todayStr;
+              const isOpen = expanded === t.id;
+              return (
+                <div key={t.id} style={{
+                  background: isDone ? "#1a2a0a" : "#16161d",
+                  border: `1.5px solid ${isToday && !isDone ? color : isDone ? "#2a4a10" : "#2a2a38"}`,
+                  borderRadius:8,
+                  borderLeft: isToday && !isDone ? `4px solid ${color}` : undefined,
+                  overflow:"hidden",
+                  transition:"all 0.15s",
+                }}>
+                  <div
+                    onClick={() => setExpanded(isOpen ? null : t.id)}
+                    style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", cursor:"pointer" }}
+                  >
+                    {/* Checkbox */}
+                    <div
+                      onClick={e => { e.stopPropagation(); toggle(t.id); }}
+                      style={{
+                        width:22, height:22, borderRadius:5, flexShrink:0,
+                        border: isDone ? "2px solid #c8f135" : "2px solid #2a2a38",
+                        background: isDone ? "#c8f135" : "transparent",
+                        display:"flex", alignItems:"center", justifyContent:"center",
+                        transition:"all 0.15s", cursor:"pointer",
+                      }}
+                    >
+                      {isDone && <span style={{ color:"#0e0e12", fontSize:13, fontWeight:800 }}>✓</span>}
+                    </div>
+
+                    {/* Content */}
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
+                        <span style={{
+                          fontFamily:"Syne,sans-serif", fontWeight:600, fontSize:"0.82rem",
+                          color: isDone ? "#7aaa30" : "#e8e8f0",
+                          textDecoration: isDone ? "line-through" : "none",
+                        }}>{t.name}</span>
+                        {isToday && !isDone && (
+                          <span style={{ background:color, color:"#0e0e12", fontSize:"0.52rem", fontWeight:700, letterSpacing:"1.5px", textTransform:"uppercase", padding:"2px 6px", borderRadius:3 }}>Aujourd'hui</span>
+                        )}
+                      </div>
+                      <div style={{ display:"flex", gap:8, marginTop:3, alignItems:"center" }}>
+                        <span style={{ fontSize:"0.62rem", color:"#5b8fff" }}>{t.date}</span>
+                        <span style={{ fontSize:"0.62rem", color:"#7a7a9a" }}>{t.slot}</span>
+                      </div>
+                    </div>
+
+                    {/* Chevron */}
+                    <span style={{ color:"#7a7a9a", fontSize:"0.7rem", transition:"transform 0.2s", transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}>▼</span>
+                  </div>
+
+                  {/* Expanded detail */}
+                  {isOpen && (
+                    <div style={{ padding:"0 12px 12px 44px", fontSize:"0.72rem", color:"#7a7a9a", lineHeight:1.6, borderTop:"1px solid #2a2a38", paddingTop:10 }}>
+                      {t.detail}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+
+    {filtered.length === 0 && (
+      <div style={{ textAlign:"center", color:"#7a7a9a", fontSize:"0.8rem", marginTop:40 }}>
+        {filter === "done" ? "Aucune tâche complétée pour l'instant. Allez, courage ! 💪" : "Aucune tâche dans cette catégorie."}
+      </div>
+    )}
+  </div>
+</div>
+```
+
+);
+}
